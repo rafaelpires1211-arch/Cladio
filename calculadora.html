@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .calculadora {
+      background: #16213e;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      width: 320px;
+    }
+
+    .display {
+      background: #0f3460;
+      border-radius: 12px;
+      padding: 20px 16px 12px;
+      margin-bottom: 20px;
+      text-align: right;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .display .expressao {
+      color: #a0aec0;
+      font-size: 14px;
+      min-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .display .resultado {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 300;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .botoes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 500;
+      height: 64px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.93);
+      opacity: 0.85;
+    }
+
+    /* Cinza — números */
+    .btn-num {
+      background: #1e3a5f;
+      color: #ffffff;
+    }
+
+    /* Laranja — operadores */
+    .btn-op {
+      background: #e94560;
+      color: #ffffff;
+    }
+
+    /* Azul claro — limpar / apagar */
+    .btn-util {
+      background: #0f3460;
+      color: #a0d2eb;
+    }
+
+    /* Verde — igual */
+    .btn-igual {
+      background: #e94560;
+      color: #ffffff;
+      grid-column: span 2;
+    }
+
+    /* Zero ocupa 2 colunas */
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    button:hover {
+      filter: brightness(1.15);
+    }
+  </style>
+</head>
+<body>
+
+<div class="calculadora">
+  <div class="display">
+    <div class="expressao" id="expressao"></div>
+    <div class="resultado" id="resultado">0</div>
+  </div>
+
+  <div class="botoes">
+    <!-- Linha 1 -->
+    <button class="btn-util" onclick="limparTudo()">AC</button>
+    <button class="btn-util" onclick="apagar()">⌫</button>
+    <button class="btn-util" onclick="inserirOperador('%')">%</button>
+    <button class="btn-op"   onclick="inserirOperador('/')">÷</button>
+
+    <!-- Linha 2 -->
+    <button class="btn-num" onclick="inserirNumero('7')">7</button>
+    <button class="btn-num" onclick="inserirNumero('8')">8</button>
+    <button class="btn-num" onclick="inserirNumero('9')">9</button>
+    <button class="btn-op"  onclick="inserirOperador('*')">×</button>
+
+    <!-- Linha 3 -->
+    <button class="btn-num" onclick="inserirNumero('4')">4</button>
+    <button class="btn-num" onclick="inserirNumero('5')">5</button>
+    <button class="btn-num" onclick="inserirNumero('6')">6</button>
+    <button class="btn-op"  onclick="inserirOperador('-')">−</button>
+
+    <!-- Linha 4 -->
+    <button class="btn-num" onclick="inserirNumero('1')">1</button>
+    <button class="btn-num" onclick="inserirNumero('2')">2</button>
+    <button class="btn-num" onclick="inserirNumero('3')">3</button>
+    <button class="btn-op"  onclick="inserirOperador('+')">+</button>
+
+    <!-- Linha 5 -->
+    <button class="btn-num btn-zero" onclick="inserirNumero('0')">0</button>
+    <button class="btn-num"          onclick="inserirPonto()">.</button>
+    <button class="btn-igual"        onclick="calcular()">=</button>
+  </div>
+</div>
+
+<script>
+  let expressaoAtual = '';
+  let novaEntrada = true;
+
+  const elResultado  = document.getElementById('resultado');
+  const elExpressao  = document.getElementById('expressao');
+
+  function atualizarDisplay(valor) {
+    elResultado.textContent = valor;
+  }
+
+  function inserirNumero(num) {
+    if (novaEntrada) {
+      expressaoAtual = expressaoAtual === '' ? num : expressaoAtual + num;
+      novaEntrada = false;
+    } else {
+      expressaoAtual += num;
+    }
+    atualizarDisplay(obterUltimoNumero());
+  }
+
+  function inserirOperador(op) {
+    if (expressaoAtual === '') return;
+
+    // Substitui operador duplicado no final
+    if (/[+\-*/%]$/.test(expressaoAtual)) {
+      expressaoAtual = expressaoAtual.slice(0, -1);
+    }
+
+    expressaoAtual += op;
+    elExpressao.textContent = formatarExpressao(expressaoAtual);
+    novaEntrada = true;
+  }
+
+  function inserirPonto() {
+    const partes = expressaoAtual.split(/[+\-*/%]/);
+    const ultimo = partes[partes.length - 1];
+    if (ultimo.includes('.')) return;
+
+    if (novaEntrada || expressaoAtual === '') {
+      expressaoAtual += '0.';
+      novaEntrada = false;
+    } else {
+      expressaoAtual += '.';
+    }
+    atualizarDisplay(obterUltimoNumero());
+  }
+
+  function calcular() {
+    if (expressaoAtual === '') return;
+
+    try {
+      elExpressao.textContent = formatarExpressao(expressaoAtual) + ' =';
+      const resultado = Function('"use strict"; return (' + expressaoAtual + ')')();
+
+      if (!isFinite(resultado)) {
+        atualizarDisplay('Erro');
+        expressaoAtual = '';
+        return;
+      }
+
+      const formatado = parseFloat(resultado.toFixed(10)).toString();
+      atualizarDisplay(formatado);
+      expressaoAtual = formatado;
+      novaEntrada = true;
+    } catch {
+      atualizarDisplay('Erro');
+      expressaoAtual = '';
+    }
+  }
+
+  function limparTudo() {
+    expressaoAtual = '';
+    novaEntrada = true;
+    atualizarDisplay('0');
+    elExpressao.textContent = '';
+  }
+
+  function apagar() {
+    if (novaEntrada) return;
+    expressaoAtual = expressaoAtual.slice(0, -1);
+    atualizarDisplay(expressaoAtual === '' ? '0' : obterUltimoNumero());
+    if (expressaoAtual === '') elExpressao.textContent = '';
+  }
+
+  function obterUltimoNumero() {
+    const partes = expressaoAtual.split(/(?<=[+\-*/%])/);
+    return partes[partes.length - 1] || '0';
+  }
+
+  function formatarExpressao(expr) {
+    return expr
+      .replace(/\*/g, '×')
+      .replace(/\//g, '÷')
+      .replace(/-/g, '−');
+  }
+
+  // Suporte ao teclado
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '0' && e.key <= '9') inserirNumero(e.key);
+    else if (e.key === '+') inserirOperador('+');
+    else if (e.key === '-') inserirOperador('-');
+    else if (e.key === '*') inserirOperador('*');
+    else if (e.key === '/') { e.preventDefault(); inserirOperador('/'); }
+    else if (e.key === '%') inserirOperador('%');
+    else if (e.key === '.') inserirPonto();
+    else if (e.key === 'Enter' || e.key === '=') calcular();
+    else if (e.key === 'Backspace') apagar();
+    else if (e.key === 'Escape') limparTudo();
+  });
+</script>
+
+</body>
+</html>
