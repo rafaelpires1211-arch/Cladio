@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cachorro Correndo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: sans-serif;
+    }
+
+    .tela {
+      position: relative;
+      width: 800px;
+      height: 450px;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+      background: linear-gradient(to bottom, #87CEEB 0%, #b0e0f0 58%, #5db85d 58%, #3a8a3a 100%);
+    }
+
+    /* Sol */
+    .sol {
+      position: absolute;
+      top: 30px; right: 80px;
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      background: #FFD700;
+      box-shadow: 0 0 40px #FFD700;
+    }
+
+    /* Nuvens */
+    .nuvem {
+      position: absolute;
+      animation: nuvem-move linear infinite;
+    }
+    .nuvem1 { top: 40px; animation-duration: 18s; animation-delay: 0s; }
+    .nuvem2 { top: 80px; animation-duration: 26s; animation-delay: -8s; transform: scale(0.7); }
+
+    @keyframes nuvem-move {
+      from { left: 900px; }
+      to   { left: -200px; }
+    }
+
+    .nuvem-corpo {
+      position: relative;
+      width: 130px; height: 55px;
+    }
+    .nuvem-corpo div { position: absolute; background: rgba(255,255,255,0.92); border-radius: 50%; }
+    .nuvem-corpo .base  { bottom: 0; left: 5px; width: 120px; height: 35px; border-radius: 18px; }
+    .nuvem-corpo .topo1 { bottom: 18px; left: 15px; width: 65px; height: 50px; }
+    .nuvem-corpo .topo2 { bottom: 18px; left: 55px; width: 55px; height: 40px; }
+
+    /* Chão se movendo */
+    .chao-listras {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 50px;
+      overflow: hidden;
+    }
+    .chao-listras-inner {
+      display: flex;
+      animation: chao-move 1s linear infinite;
+      width: 200%;
+    }
+    .listra {
+      flex-shrink: 0;
+      width: 60px; height: 50px;
+      margin-right: 60px;
+      background: rgba(30, 100, 30, 0.4);
+      border-radius: 4px;
+    }
+    @keyframes chao-move {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-120px); }
+    }
+
+    /* Cachorro */
+    .cachorro {
+      position: absolute;
+      bottom: 55px;
+      left: -180px;
+      animation: correr 6s linear infinite;
+    }
+    @keyframes correr {
+      from { left: -180px; }
+      to   { left: 900px; }
+    }
+
+    .cachorro svg {
+      animation: salto 0.4s ease-in-out infinite alternate;
+    }
+    @keyframes salto {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-12px); }
+    }
+
+    /* Patas dianteiras */
+    .pata-df { animation: pata-a 0.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+    .pata-dt { animation: pata-b 0.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+    .pata-tf { animation: pata-b 0.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+    .pata-tt { animation: pata-a 0.4s ease-in-out infinite alternate; transform-origin: 0 0; }
+
+    @keyframes pata-a {
+      from { transform: rotate(-30deg); }
+      to   { transform: rotate(30deg); }
+    }
+    @keyframes pata-b {
+      from { transform: rotate(30deg); }
+      to   { transform: rotate(-30deg); }
+    }
+
+    /* Rabo */
+    .rabo { animation: rabo-move 0.35s ease-in-out infinite alternate; transform-origin: 100% 50%; }
+    @keyframes rabo-move {
+      from { transform: rotate(-20deg); }
+      to   { transform: rotate(20deg); }
+    }
+
+    /* Orelha */
+    .orelha { animation: orelha-move 0.4s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+    @keyframes orelha-move {
+      from { transform: rotate(-8deg); }
+      to   { transform: rotate(8deg); }
+    }
+
+    /* Língua */
+    .lingua { animation: lingua-move 0.4s ease-in-out infinite alternate; transform-origin: 50% 0; }
+    @keyframes lingua-move {
+      from { transform: rotate(-5deg) scaleY(0.9); }
+      to   { transform: rotate(5deg) scaleY(1.1); }
+    }
+
+    /* Poeira */
+    .poeira {
+      position: absolute;
+      bottom: 48px;
+      animation: poeira-anim 0.4s ease-out infinite;
+    }
+    .p1 { left: -30px; animation-delay: 0s;    width: 14px; height: 14px; }
+    .p2 { left: -50px; animation-delay: 0.13s; width: 10px; height: 10px; }
+    .p3 { left: -70px; animation-delay: 0.26s; width: 7px;  height: 7px; }
+
+    @keyframes poeira-anim {
+      0%   { opacity: 0.7; transform: scale(0.8) translateY(0); }
+      100% { opacity: 0;   transform: scale(1.5) translateY(-10px); }
+    }
+    .poeira div {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: #c8a06a;
+    }
+
+    /* Legenda */
+    .legenda {
+      position: absolute;
+      bottom: 14px; left: 0; right: 0;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.5);
+    }
+
+    /* Controles */
+    .controles {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      padding: 8px 24px;
+      border-radius: 8px;
+      border: none;
+      background: #e94560;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    button:hover { filter: brightness(1.2); }
+  </style>
+</head>
+<body>
+
+<div class="tela" id="tela">
+
+  <div class="sol"></div>
+
+  <div class="nuvem nuvem1">
+    <div class="nuvem-corpo">
+      <div class="base"></div>
+      <div class="topo1"></div>
+      <div class="topo2"></div>
+    </div>
+  </div>
+  <div class="nuvem nuvem2">
+    <div class="nuvem-corpo">
+      <div class="base"></div>
+      <div class="topo1"></div>
+      <div class="topo2"></div>
+    </div>
+  </div>
+
+  <div class="chao-listras">
+    <div class="chao-listras-inner" id="chao">
+      <!-- gerado por JS -->
+    </div>
+  </div>
+
+  <div class="cachorro">
+    <div class="poeira p1"><div></div></div>
+    <div class="poeira p2"><div></div></div>
+    <div class="poeira p3"><div></div></div>
+
+    <svg width="160" height="110" viewBox="0 0 160 110">
+      <!-- Rabo -->
+      <g class="rabo">
+        <ellipse cx="8" cy="50" rx="30" ry="9" fill="#C8A46E" transform="rotate(-20, 8, 50)" />
+      </g>
+
+      <!-- Patas traseiras -->
+      <g transform="translate(30, 78)">
+        <rect class="pata-tf" x="-6" y="0" width="12" height="32" rx="6" fill="#C8A46E" />
+        <rect class="pata-tt" x="8"  y="0" width="12" height="32" rx="6" fill="#B8946E" />
+      </g>
+
+      <!-- Corpo -->
+      <ellipse cx="70" cy="58" rx="55" ry="30" fill="#D4A96A" />
+      <ellipse cx="58" cy="50" rx="17" ry="11" fill="#A0622A" opacity="0.35" />
+      <ellipse cx="90" cy="66" rx="13" ry="8"  fill="#A0622A" opacity="0.25" />
+
+      <!-- Patas dianteiras -->
+      <g transform="translate(100, 78)">
+        <rect class="pata-df" x="-6" y="0" width="12" height="32" rx="6" fill="#C8A46E" />
+        <rect class="pata-dt" x="8"  y="0" width="12" height="32" rx="6" fill="#B8946E" />
+      </g>
+
+      <!-- Pescoço -->
+      <ellipse cx="118" cy="50" rx="18" ry="15" fill="#D4A96A" />
+
+      <!-- Cabeça -->
+      <circle cx="130" cy="33" r="26" fill="#D4A96A" />
+
+      <!-- Orelha -->
+      <ellipse class="orelha" cx="117" cy="16" rx="10" ry="16" fill="#A0622A" />
+
+      <!-- Focinho -->
+      <ellipse cx="148" cy="38" rx="14" ry="10" fill="#C49060" />
+
+      <!-- Nariz -->
+      <ellipse cx="156" cy="35" rx="5" ry="4" fill="#333" />
+
+      <!-- Olho -->
+      <circle cx="138" cy="28" r="5" fill="#333" />
+      <circle cx="139" cy="27" r="1.5" fill="white" />
+
+      <!-- Boca -->
+      <path d="M 148 42 Q 154 47 160 42" stroke="#A0622A" stroke-width="2" fill="none" />
+
+      <!-- Língua -->
+      <ellipse class="lingua" cx="155" cy="48" rx="5" ry="7" fill="#FF6B8A" />
+    </svg>
+  </div>
+
+  <div class="legenda">🐾 Cachorro Correndo!</div>
+</div>
+
+<div class="controles">
+  <button onclick="pausar()">⏸ Pausar</button>
+  <button onclick="continuar()">▶ Continuar</button>
+  <button onclick="velocidade(0.5)">🐢 Devagar</button>
+  <button onclick="velocidade(1)">🐕 Normal</button>
+  <button onclick="velocidade(2)">🚀 Rápido</button>
+</div>
+
+<script>
+  const tela = document.getElementById('tela');
+
+  // Gera listras do chão
+  const chao = document.getElementById('chao');
+  for (let i = 0; i < 16; i++) {
+    const d = document.createElement('div');
+    d.className = 'listra';
+    chao.appendChild(d);
+  }
+
+  function pausar() {
+    tela.querySelectorAll('*').forEach(el => {
+      el.style.animationPlayState = 'paused';
+    });
+  }
+
+  function continuar() {
+    tela.querySelectorAll('*').forEach(el => {
+      el.style.animationPlayState = 'running';
+    });
+  }
+
+  function velocidade(v) {
+    tela.querySelectorAll('*').forEach(el => {
+      el.style.animationDuration = el.style.animationDuration
+        ? el.style.animationDuration
+        : getComputedStyle(el).animationDuration;
+    });
+    document.documentElement.style.setProperty('animation-play-state', 'running');
+    // Aplica velocidade via CSS filter no tempo
+    tela.style.animationDuration = '';
+
+    // Re-cria as animações com nova velocidade
+    const sheet = document.styleSheets[0];
+    tela.dataset.speed = v;
+
+    tela.querySelectorAll('[style]').forEach(el => el.style.animationDuration = '');
+    tela.style.filter = '';
+
+    // Usa playbackRate via Web Animations API
+    tela.getAnimations({ subtree: true }).forEach(anim => {
+      anim.playbackRate = v;
+    });
+  }
+</script>
+</body>
+</html>
