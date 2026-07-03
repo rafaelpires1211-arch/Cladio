@@ -4,6 +4,12 @@ This file is read automatically by Claude Code and other AI assistants at the st
 
 ---
 
+## Idioma / Language
+
+**IMPORTANTE: Sempre escreva em português.** Todas as respostas, explicações, mensagens de commit, descrições de pull request, comentários de código e documentação produzidos por assistentes de IA neste repositório devem ser escritos em português (pt-BR). Identificadores de código (nomes de variáveis, funções, arquivos) podem seguir as convenções do ecossistema, mas toda comunicação com o usuário deve ser em português.
+
+---
+
 ## Project Overview
 
 **Repository:** `rafaelpires1211-arch/Cladio`
@@ -190,4 +196,4 @@ claude/fix-pagination-bug
 
 ---
 
-*Last updated: 2026-04-13 — initial scaffold, repository is newly created.*
+*Last updated: 2026-07-03 — adicionada regra de idioma: sempre escrever em português.*
